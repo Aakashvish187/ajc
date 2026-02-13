@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AJC Graffiti Culture</title>
+
+<style>
+/* ================================================ GLOBAL ================================================ */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+body{background:#000;color:white;height:200vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:8px;}::-webkit-scrollbar-thumb{background:#444;border-radius:5px;}
+
+/* ================================================ INTRO SECTION ================================================ */
+#intro{
+    position:fixed;inset:0;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;gap:30px;
+    background:#000;transition:1s ease;z-index:1000;
+}
+#intro-logo{
+    position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);
+    z-index:10;
+}
+#intro-logo img{
+    width:330px;cursor:pointer;transition:.8s;
+    filter:drop-shadow(0 0 25px gold);
+}
+#intro-logo img:hover{transform:scale(1.05);}
+#intro-logo2{
+    position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);
+    font-size:32px;font-weight:300;letter-spacing:3px;color:#fff;
+    opacity:0;pointer-events:none;
+    transition:opacity 0.6s cubic-bezier(.19,.57,.38,1.23);
+    white-space:nowrap;
+}
+#intro-logo2.show{opacity:1;}
+#intro-logo2.animate-up{
+    transform:translate(-50%, -200px);
+    opacity:0;
+    transition:transform 1s cubic-bezier(.19,.57,.38,1.23), opacity 1s cubic-bezier(.19,.57,.38,1.23);
+}
+#intro-buttons{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+#intro-buttons .float{pointer-events:auto;}
+.float{
+    position:absolute;
+    background:rgba(255,255,255,0.12);padding:10px 25px;border-radius:14px;
+    backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);
+    font-size:20px;color:white;cursor:pointer;transition:.8s;
+}
+.float.top-left{top:10%;left:8%;}
+.float.top-right{top:10%;right:8%;}
+.float.bottom-left{bottom:10%;left:8%;}
+.float.bottom-right{bottom:10%;right:8%;}
+.float.left {transform:translateX(-350px) translateY(-200px) scale(.5);opacity:0;}
+.float.right{transform:translateX(350px) translateY(-200px) scale(.5);opacity:0;}
+#intro.hide{opacity:0;pointer-events:none;}
+
+/* ================================================ NAVBAR ================================================ */
+nav{
+    position:fixed;top:-130px;width:100%;z-index:1005;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 50px;background:rgba(0,0,0,.35);
+    backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.1);
+    transition:1.1s cubic-bezier(.19,.57,.38,1.23);
+}
+nav.show{top:0;}
+
+.menu{display:flex;gap:40px;list-style:none;align-items:center;}
+.menu li{
+    cursor:pointer;font-size:19px;color:#eee;transition:.3s;
+}
+.menu li:hover{color:gold;text-shadow:0 0 12px gold;transform:translateY(-2px);}
+
+/* ------------------------------------ AJC Split Scroll Logo ------------------------------------ */
+#logo{display:flex;align-items:center;gap:4px;cursor:pointer;position:relative;justify-content:center;}
+#logo-full{
+    position:absolute;height:46px;filter:drop-shadow(0 0 18px gold);
+    transition:opacity 0.6s cubic-bezier(.19,.57,.38,1.23), transform 0.6s cubic-bezier(.19,.57,.38,1.23);
+    opacity:1;transform:scale(1);
+}
+nav.scrolled #logo-full{opacity:0;transform:scale(0.85);pointer-events:none;}
+.letter{
+    height:46px;filter:drop-shadow(0 0 18px gold);transition:1s cubic-bezier(.17,.67,.3,1.3);
+    opacity:0;transform:scale(0.8);
+}
+nav.scrolled .letter{opacity:1;transform:scale(1);}
+nav.scrolled .A{transform:translateX(-95px) scale(.85);}
+nav.scrolled .J{transform:scale(1.2);}
+nav.scrolled .C{transform:translateX(95px) scale(.85);}
+
+/* ================================================ MEGA PANEL ================================================ */
+.mega{
+    position:absolute;left:50%;transform:translateX(-50%);
+    width:82%;padding:36px;border-radius:20px;
+    background:rgba(20, 20, 20, 0.95);backdrop-filter:blur(30px);
+    border:1px solid rgba(255,255,255,.18);
+    top:88px;display:none;opacity:0;transition:.5s;
+    box-shadow:0 0 35px rgba(255,215,0,.08);
+    z-index: 1002;
+}
+.mega.show{display:block;opacity:1;}
+
+.mega video, .mega img.banner{
+    width:100%;height:240px;border-radius:18px;object-fit:cover;
+    filter:brightness(.75) contrast(1.1);transition:.5s;
+}
+.mega video:hover{transform:scale(1.03);filter:brightness(.95);}
+
+.mega h2{color:gold;font-size:27px;margin:18px 0 10px;}
+
+.row{
+    display:flex;overflow-x:auto;gap:14px;padding-bottom:10px;margin-top:10px;
+}
+.card{
+    min-width:180px;height:110px;border-radius:14px;overflow:hidden;cursor:pointer;
+    position:relative;transition:.35s;flex-shrink:0;
+    background:rgba(255,255,255,.05);
+    display:flex;align-items:center;justify-content:center;
+}
+.card:hover{transform:scale(1.1);}
+.card video,.card img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+
+.card video{opacity:0;transition:.4s;}
+.card:hover video{opacity:1;}
+
+.card span{
+    position:absolute;bottom:6px;left:8px;font-size:15px;
+    background:rgba(0,0,0,.6);padding:3px 7px;border-radius:6px;z-index:1;
+}
+
+/* ================================================ MOBILE MENU ================================================ */
+#menuBtn{
+    display:none;position:fixed;right:18px;top:14px;
+    font-size:28px;color:white;cursor:pointer;z-index:1000;
+}
+
+#mobileMenu{
+    position:fixed;bottom:-100%;left:0;width:100%;
+    background:rgba(0,0,0,.65);backdrop-filter:blur(20px);
+    padding:35px 20px;border-radius:30px 30px 0 0;
+    transition:.6s;z-index:999;
+}
+#mobileMenu.show{bottom:0;}
+
+#mobileMenu li{
+    list-style:none;font-size:22px;padding:12px;color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.15);cursor:pointer;
+}
+#mobileMenu li:hover{color:gold;}
+
+/* responsive */
+@media(max-width:850px){
+    nav .menu{display:none;}
+    #menuBtn{display:block;}
+    #logo img{height:40px;}
+    nav{padding:14px 24px;justify-content:center;}
+}
+
+/* ======================= SECTION 2 (Scoped) ======================= */
+#section2 section{height:100vh;display:flex;align-items:center;justify-content:center;}
+#section2 .intro{text-align:center}
+#section2 .intro h1{font-size:3.8rem;letter-spacing:1px}
+#section2 .sticky{position:relative}
+#section2 .title{position:absolute;top:12%;font-size:3rem;opacity:0;letter-spacing:1px}
+#section2 .scene{display:flex;justify-content:center;perspective:1600px}
+#section2 .cards{display:flex;gap:0;transform-style:preserve-3d}
+#section2 .card{width:240px;height:340px;position:relative;transform-style:preserve-3d;border-radius:18px;cursor:pointer;pointer-events:none;transition:transform .4s ease, box-shadow .4s ease}
+#section2 .card:hover{transform:translateY(-10px) scale(1.04);box-shadow:0 30px 90px rgba(255,215,0,0.35)}
+#section2 .front,#section2 .back{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;overflow:hidden}
+#section2 .front img{width:100%;height:100%;object-fit:cover;display:block}
+#section2 .back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;padding:1.8rem;background:#111}
+#section2 #c2 .back{background:#7a0c0c}
+#section2 #c3 .back{background:#000}
+#section2 .back h3{font-size:1.5rem;margin-bottom:.7rem;color:rgb(172, 35, 35)}
+#section2 .back p{font-size:.9rem;opacity:.8;line-height:1.4}
+#section2 .end{font-size:3rem;opacity:.6}
+@media(max-width:700px){
+    #section2 .intro h1{font-size:2rem}
+    #section2 .card{width:200px}
+    #section2 .title{font-size:1.6rem;top:6%}
+}
+
+
+/* ======================= HERO BANNER ======================= */
+#hero-banner {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+#hero-banner video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.6;
+    z-index: 1;
+}
+#hero-banner .banner-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 20px;
+}
+#hero-banner h1 {
+    font-size: 4.5rem;
+    font-weight: 800;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+#hero-banner h1 span {
+    color: gold;
+    display: block;
+    font-size: 1.8rem;
+    letter-spacing: 8px;
+    font-weight: 400;
+    margin-top: 10px;
+}
+#hero-banner p {
+    font-size: 1.2rem;
+    color: #ddd;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+@media (max-width: 768px) {
+    #hero-banner h1 { font-size: 3rem; }
+    #hero-banner h1 span { font-size: 1.4rem; letter-spacing: 4px; }
+}
+
+/* ======================= FOOTER SECTION ======================= */
+footer{
+    position:fixed;bottom:0;left:0;width:100%;z-index:998;
+    background:#0b0b0b;
+    border-top:1px solid rgba(255,215,0,0.15);
+    padding:60px 50px 25px;
+    transform:translateY(80px) scale(0.95);
+    opacity:0.3;
+    filter:blur(8px);
+    transition:transform 1.4s cubic-bezier(.19,.57,.38,1.23),
+               opacity 1.4s cubic-bezier(.19,.57,.38,1.23),
+               filter 1.4s cubic-bezier(.19,.57,.38,1.23);
+    will-change:transform, opacity, filter;
+}
+footer.revealed{
+    transform:translateY(0) scale(1);
+    opacity:1;
+    filter:blur(0);
+}
+
+.footer-content{
+    max-width:1400px;margin:0 auto;
+    display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;
+    gap:50px;margin-bottom:40px;
+}
+
+.footer-col{
+    display:flex;flex-direction:column;gap:20px;
+}
+
+.footer-logo{
+    width:120px;height:auto;margin-bottom:15px;
+    filter:drop-shadow(0 0 15px rgba(255,215,0,0.3));
+}
+
+.footer-col p{
+    color:#aaa;font-size:14px;line-height:1.6;
+    max-width:280px;
+}
+
+.footer-col h3{
+    color:gold;font-size:18px;font-weight:600;
+    margin-bottom:10px;letter-spacing:1px;
+}
+
+.footer-col a{
+    color:#ccc;text-decoration:none;font-size:15px;
+    transition:all 0.3s ease;padding:5px 0;
+    display:inline-block;
+}
+
+.footer-col a:hover{
+    color:gold;transform:translateX(5px);
+    text-shadow:0 0 8px rgba(255,215,0,0.4);
+}
+
+.social-icons{
+    display:flex;gap:15px;margin-top:10px;
+}
+
+.social-icons a{
+    width:40px;height:40px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,215,0,0.2);
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    color:#ccc;font-size:18px;
+    transition:all 0.3s cubic-bezier(.19,.57,.38,1.23);
+}
+
+.social-icons a:hover{
+    background:rgba(255,215,0,0.15);
+    border-color:gold;
+    color:gold;
+    transform:translateY(-3px) scale(1.1);
+    box-shadow:0 5px 20px rgba(255,215,0,0.3);
+}
+
+.footer-bottom{
+    border-top:1px solid rgba(255,255,255,0.1);
+    padding-top:25px;
+    display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;gap:20px;
+}
+
+.footer-bottom p{
+    color:#888;font-size:13px;
+}
+
+.footer-links{
+    display:flex;gap:25px;
+}
+
+.footer-links a{
+    color:#999;text-decoration:none;font-size:13px;
+    transition:color 0.3s ease;
+}
+
+.footer-links a:hover{color:gold;}
+
+@media(max-width:1024px){
+    .footer-content{grid-template-columns:1fr 1fr;gap:40px;}
+}
+
+@media(max-width:768px){
+    footer{padding:40px 30px 20px;}
+    .footer-content{grid-template-columns:1fr;gap:35px;}
+    .footer-bottom{flex-direction:column;text-align:center;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ==================================== INTRO SCREEN ==================================== -->
+<div id="intro">
+    <div id="intro-logo">
+        <img src="q:\ajc website\project\assets\ajc logo.jpg" alt="AJC Logo">
+    </div>
+
+    <div id="intro-logo2">Ahmedabad Jamming Culture</div>
+
+    <div id="intro-buttons">
+        <div class="float top-left" id="b1">Events</div>
+        <div class="float top-right" id="b2">Artists</div>
+        <div class="float bottom-left" id="b3">Booking</div>
+        <div class="float bottom-right" id="b4">Contact</div>
+    </div>
+</div>
+
+<!-- ==================================== NAVBAR ==================================== -->
+<nav id="nav">
+
+<ul class="menu">
+    <li data-panel="artists">Artists</li>
+    <li data-panel="events">Events</li>
+    <li data-panel="gallery">Gallery</li>
+</ul>
+
+<div id="logo">
+    <img src="q:\ajc website\project\assets\ajc logo.jpg" id="logo-full" alt="AJC Logo">
+    <img src="q:\ajc website\project\assets\a.png" class="letter A" alt="A">
+    <img src="q:\ajc website\project\assets\j.png" class="letter J" alt="J">
+    <img src="q:\ajc website\project\assets\c.png" class="letter C" alt="C">
+</div>
+
+<ul class="menu">
+    <li data-panel="booking">Booking</li>
+    <li data-panel="contact">Contact</li>
+    <li data-panel="more">More ▾</li>
+</ul>
+
+<div id="menuBtn">☰</div>
+</nav>
+
+
+<!-- ==================================== MEGA PANELS ==================================== -->
+
+<!-- Artists -->
+<div id="artists" class="mega">
+    <video src="https://cdn.coverr.co/videos/coverr-a-man-playing-electric-guitar-3803/1080p.mp4" autoplay muted loop></video>
+    <h2>Trending Artists</h2>
+    <div class="row">
+        <div class="card"><img src="https://picsum.photos/400/260?1"><span>Rock Band</span></div>
+        <div class="card"><video src="https://cdn.coverr.co/videos/coverr-a-man-playing-the-guitar-3551/1080p.mp4" muted loop></video><span>Guitar Jam</span></div>
+        <div class="card"><img src="https://picsum.photos/400/260?2"><span>Folk Group</span></div>
+        <div class="card"><img src="https://picsum.photos/400/260?3"><span>DJ Night</span></div>
+    </div>
+</div>
+
+<!-- Events -->
+<div id="events" class="mega">
+<video src="https://cdn.coverr.co/videos/coverr-audience-dancing-at-a-concert-5007/1080p.mp4" autoplay muted loop></video>
+<h2>Upcoming Shows</h2>
+<div class="row">
+    <div class="card"><img src="https://picsum.photos/400/260?4"><span>Riverside Live</span></div>
+    <div class="card"><video src="https://cdn.coverr.co/videos/coverr-night-club-party-6986/1080p.mp4" muted loop></video><span>EDM Nights</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?5"><span>Street Cypher</span></div>
+</div>
+</div>
+
+<!-- Gallery -->
+<div id="gallery" class="mega">
+<img class="banner" src="https://picsum.photos/1300/500?image=998">
+<h2>Moments & Captures</h2>
+<div class="row">
+    <div class="card"><img src="https://picsum.photos/400/260?7"><span>Photo Stories</span></div>
+    <div class="card"><video src="https://cdn.coverr.co/videos/coverr-singing-woman-on-stage-9989/1080p.mp4" muted loop></video><span>Live Reels</span></div>
+</div>
+</div>
+
+<!-- Booking -->
+<div id="booking" class="mega">
+<img class="banner" src="https://picsum.photos/1300/500?6">
+<h2>Book Artists for Shows</h2>
+<div class="row">
+    <div class="card"><img src="https://picsum.photos/400/260?8"><span>Corporate</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?9"><span>Weddings</span></div>
+    <div class="card"><video src="https://cdn.coverr.co/videos/coverr-stage-performance-with-audience-6007/1080p.mp4" muted loop></video><span>Fest Concert</span></div>
+</div>
+</div>
+
+<!-- Contact -->
+<div id="contact" class="mega">
+<img class="banner" src="https://picsum.photos/1300/500?10">
+<h2>Get in Touch</h2>
+<div class="row">
+    <div class="card"><img src="https://picsum.photos/400/260?11"><span>WhatsApp</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?12"><span>Instagram</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?13"><span>Email</span></div>
+</div>
+</div>
+
+<!-- More Menu -->
+<div id="more" class="mega">
+<img class="banner" src="https://picsum.photos/1300/500?14">
+<h2>Community & Other Sections</h2>
+<div class="row">
+    <div class="card"><img src="https://picsum.photos/400/260?15"><span>Community</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?16"><span>Blog / Stories</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?17"><span>Merchandise</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?18"><span>About</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?19"><span>Sponsors</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?20"><span>Join Us</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?21"><span>Shop</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?22"><span>Press / Media</span></div>
+    <div class="card"><img src="https://picsum.photos/400/260?23"><span>Collab</span></div>
+</div>
+</div>
+
+<!-- ==================================== MOBILE MENU ==================================== -->
+<ul id="mobileMenu">
+<li>Artists</li>
+<li>Events</li>
+<li>Gallery</li>
+<li>Booking</li>
+<li>Contact</li>
+<li>More</li>
+</ul>
+
+<!-- ======================= HERO BANNER ======================= -->
+<div id="hero-banner">
+    <video src="https://videos.pexels.com/video-files/2022395/2022395-hd_1920_1080_30fps.mp4" autoplay muted loop playsinline></video>
+    <div class="banner-content">
+        <h1>Ahmedabad <span>Jamming Culture</span></h1>
+        <p>A vibrant community celebrating music, art, and cultural expression.</p>
+    </div>
+</div>
+
+
+<!-- ======================= SECTION 2 IMPORTED ======================= -->
+<div id="section2">
+
+<!-- SECTION 1 (from secation 2 home page.html) -->
+<section class="intro">
+    <h1>Where does your sound begin?</h1>
+</section>
+
+<!-- SECTION 2 (interactive cards) -->
+<section class="sticky">
+
+    <div class="title">Ahmedabad Jamming Cult</div>
+
+    <div class="scene">
+        <div class="cards">
+
+            <!-- ROOTS -->
+            <div class="card" id="c1" data-link="roots.html">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200" />
+                </div>
+                <div class="back">
+                    <h3>Roots</h3>
+                    <p>
+                        Folk rhythms, Garba nights, street soul and the raw heartbeat
+                        of old Ahmedabad.
+                        <br><br><strong>Explore →</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- FUSION -->
+            <div class="card" id="c2" data-link="fusion.html">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200" />
+                </div>
+                <div class="back">
+                    <h3>Fusion</h3>
+                    <p>
+                        Indie meets classical. Guitars, cajons, keys — experimentation
+                        everywhere.
+                        <br><br><strong>Explore →</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- LIVE -->
+            <div class="card" id="c3" data-link="live.html">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2?q=80&w=1200" />
+                </div>
+                <div class="back">
+                    <h3>Live Scene</h3>
+                    <p>
+                        Riverfront jams, cafés, college stages — the city never stops
+                        playing.
+                        <br><br><strong>Explore →</strong>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<!-- SECTION 3 (end text) -->
+<section>
+    <div class="end">Every sound leaves a trace.</div>
+</section>
+
+</div>
+
+<script>
+// ==================== FORCE SCROLL TO TOP ON RELOAD ====================
+if (history.scrollRestoration) {
+    history.scrollRestoration = 'manual';
+}
+window.onload = function() {
+    window.scrollTo(0, 0);
+    setTimeout(() => window.scrollTo(0, 0), 100); // Double check for race conditions
+};
+
+// ==================== INTRO TRANSITION LOGIC ====================
+const intro = document.getElementById("intro");
+const navbar = document.getElementById("nav");
+const logo2 = document.getElementById("intro-logo2");
+const b1 = document.getElementById("b1");
+const b2 = document.getElementById("b2");
+const b3 = document.getElementById("b3");
+const b4 = document.getElementById("b4");
+
+// Intro click → 3-stage logo transition
+document.querySelector("#intro-logo img").onclick = () => {
+    // Stage 1: Fade out logo 1 and animate buttons
+    b1.classList.add("left");   // Top-left: Events
+    b2.classList.add("right");  // Top-right: Artists
+    b3.classList.add("left");   // Bottom-left: Booking
+    b4.classList.add("right");  // Bottom-right: Contact
+    document.querySelector("#intro-logo img").style.opacity = "0";
+
+    // Stage 2: Show logo 2 after logo 1 fades
+    setTimeout(() => {
+        logo2.classList.add("show");
+    }, 400);
+
+    // Stage 3: After 0.8 seconds, animate logo 2 upward and fade out
+    setTimeout(() => {
+        logo2.classList.add("animate-up");
+    }, 1200);
+
+    // Stage 4: Hide intro and show navbar after logo 2 animation completes
+    setTimeout(() => {
+        intro.classList.add("hide");
+        navbar.classList.add("show");
+    }, 2200);
+};
+
+// ==================== NAVBAR SCROLL SPLIT ANIMATION ====================
+window.addEventListener("scroll", () => {
+    navbar.classList.toggle("scrolled", window.scrollY > 100);
+});
+
+// ==================== MEGA PANEL LOGIC ====================
+const items = document.querySelectorAll("nav .menu li[data-panel]");
+const panels = document.querySelectorAll(".mega");
+let activePanel = null;
+
+items.forEach(item => {
+    item.addEventListener("click", (e) => {
+        e.stopPropagation();
+        let target = item.dataset.panel;
+        const targetPanel = target ? document.getElementById(target) : null;
+        
+        // If clicking the same item, toggle it
+        if(activePanel === targetPanel && targetPanel && targetPanel.classList.contains("show")) {
+            targetPanel.classList.remove("show");
+            activePanel = null;
+        } else {
+            // Close all panels first
+            panels.forEach(p => p.classList.remove("show"));
+            // Open clicked panel
+            if(targetPanel) {
+                targetPanel.classList.add("show");
+                activePanel = targetPanel;
+            }
+        }
+    });
+});
+
+// Close panels when clicking outside
+document.addEventListener("click", (e) => {
+    const isClickInsideNav = e.target.closest("nav");
+    const isClickInsidePanel = e.target.closest(".mega");
+    
+    if(!isClickInsideNav && !isClickInsidePanel) {
+        panels.forEach(p => p.classList.remove("show"));
+        activePanel = null;
+    }
+});
+
+// ==================== MOBILE MENU ====================
+const menuBtn = document.getElementById("menuBtn");
+const mMenu = document.getElementById("mobileMenu");
+menuBtn.onclick = () => mMenu.classList.toggle("show");
+
+
+
+// ==================== STICKY FOOTER REVEAL ====================
+const footer = document.querySelector("footer");
+if(footer){
+    // Method 1: IntersectionObserver (preferred)
+    const createSentinel = () => {
+        const sentinel = document.createElement("div");
+        sentinel.style.position = "absolute";
+        sentinel.style.bottom = "500px";
+        sentinel.style.height = "1px";
+        sentinel.style.width = "1px";
+        sentinel.style.pointerEvents = "none";
+        sentinel.style.opacity = "0";
+        document.body.appendChild(sentinel);
+        return sentinel;
+    };
+    
+    const sentinel = createSentinel();
+    
+    const footerObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting){
+                footer.classList.add("revealed");
+            } else {
+                footer.classList.remove("revealed");
+            }
+        });
+    }, {
+        threshold: 0,
+        rootMargin: "0px 0px -200px 0px"
+    });
+    
+    footerObserver.observe(sentinel);
+    
+    // Method 2: Scroll fallback (for better compatibility)
+    let ticking = false;
+    const checkFooterReveal = () => {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const windowHeight = window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const scrollBottom = documentHeight - (scrollTop + windowHeight);
+        
+        // Reveal footer when within 400px of bottom
+        if(scrollBottom < 400){
+            footer.classList.add("revealed");
+        } else if(scrollBottom > 600){
+            footer.classList.remove("revealed");
+        }
+        ticking = false;
+    };
+    
+    window.addEventListener("scroll", () => {
+        if(!ticking){
+            window.requestAnimationFrame(checkFooterReveal);
+            ticking = true;
+        }
+    });
+    
+    // Initial check
+    checkFooterReveal();
+}
+</script>
+
+<!-- Section 2 scripts: GSAP + Lenis + section timeline/interaction -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.15/dist/lenis.min.js"></script>
+
+<script>
+try{
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* LENIS */
+    const lenisSection = new Lenis({lerp:0.05});
+    function raf(t){lenisSection.raf(t);requestAnimationFrame(raf);} 
+    requestAnimationFrame(raf);
+
+    /* TITLE */
+    gsap.to("#section2 .title",{
+        opacity:1,
+        y:-20,
+        scrollTrigger:{
+            trigger:"#section2 .sticky",
+            start:"top top+=120",
+            scrub:1
+        }
+    });
+
+    /* TIMELINE */
+    const tl2 = gsap.timeline({
+        scrollTrigger:{
+            trigger:"#section2 .sticky",
+            start:"top top",
+            end:"+=380%",
+            scrub:true,
+            pin:true
+        }
+    });
+
+    tl2.from("#section2 .card",{scaleX:1.02,duration:0.6});
+    tl2.to("#section2 .cards",{gap:40,duration:1.2,ease:"power3.out"});
+    tl2.to("#section2 .card",{rotationY:180,duration:0.6,ease:"power2.inOut",stagger:0.1});
+    tl2.to("#c1",{x:-50,rotateZ:-12,z:60},"<");
+    tl2.to("#c2",{scale:1.08,z:90},"<");
+    tl2.to("#c3",{x:50,rotateZ:12,z:60},"<");
+    tl2.call(()=>{document.querySelectorAll("#section2 .card").forEach(c=>{c.style.pointerEvents="auto";c.style.cursor="pointer";});});
+
+    /* CLICK */
+    document.querySelectorAll("#section2 .card").forEach(card=>{card.onclick=()=>window.open(card.dataset.link,"_self");});
+}catch(e){console.warn('Section2 scripts failed', e);}
+</script>
+
+<!-- ======================= SECTION 3: CINEMATIC CAROUSEL ======================= -->
+<div id="section3">
+    <div class="stage">
+        <div class="track">
+             <!-- Card 1 -->
+            <div class="vid-card active" id="card0">
+                <div class="vid-inner">
+                    <video src="https://videos.pexels.com/video-files/2022395/2022395-hd_1920_1080_30fps.mp4" autoplay muted loop playsinline></video>
+                    <div class="card-content">
+                        <div class="card-num">01</div>
+                        <div class="card-title">Origin</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="vid-card" id="card1">
+                <div class="vid-inner">
+                    <video src="https://videos.pexels.com/video-files/4761426/4761426-hd_1920_1080_25fps.mp4" muted loop playsinline></video>
+                    <div class="card-content">
+                        <div class="card-num">02</div>
+                        <div class="card-title">Rhythm</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="vid-card" id="card2">
+                <div class="vid-inner">
+                    <video src="https://videos.pexels.com/video-files/2909914/2909914-hd_1920_1080_24fps.mp4" muted loop playsinline></video>
+                    <div class="card-content">
+                        <div class="card-num">03</div>
+                        <div class="card-title">Flow</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Card 4 -->
+            <div class="vid-card" id="card3">
+                <div class="vid-inner">
+                    <video src="https://videos.pexels.com/video-files/5803086/5803086-hd_1920_1080_30fps.mp4" muted loop playsinline></video>
+                    <div class="card-content">
+                        <div class="card-num">04</div>
+                        <div class="card-title">Chaos</div>
+                    </div>
+                </div>
+            </div>
+             <!-- Card 5 -->
+             <div class="vid-card" id="card4">
+                <div class="vid-inner">
+                    <video src="https://videos.pexels.com/video-files/4990242/4990242-hd_1920_1080_30fps.mp4" muted loop playsinline></video>
+                    <div class="card-content">
+                        <div class="card-num">05</div>
+                        <div class="card-title">Pulse</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="scroll-hint-wrapper" id="s3-hint">
+        <div class="scroll-text">Scroll to Explore</div>
+        <div class="scroll-line"></div>
+    </div>
+</div>
+
+<style>
+/* ======================= SECTION 3 STYLES ======================= */
+#section3 {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background: #000;
+    overflow: hidden;
+}
+#section3 .stage {
+    width: 100%; height: 100%;
+    display: flex; align-items: center;
+    overflow: hidden;
+}
+#section3 .track {
+    display: flex; align-items: center;
+    will-change: transform;
+    gap: 0; /* Starts 0, animates to open */
+}
+#section3 .vid-card {
+    width: 100vw; /* Starts full width */
+    height: 100vh;
+    flex-shrink: 0;
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+    transition: opacity 0.5s;
+}
+#section3 .vid-inner {
+    width: 100%; height: 100%;
+    position: relative; overflow: hidden;
+}
+#section3 .vid-inner video {
+    width: 100%; height: 100%; object-fit: cover;
+}
+#section3 .card-content {
+    position: absolute; bottom: 3rem; left: 3rem; z-index: 10;
+}
+#section3 .card-num { font-size: 1.2rem; margin-bottom: 0.5rem; color: #aaa; }
+#section3 .card-title { font-size: 3rem; font-weight: 300; text-transform: uppercase; line-height: 1; color: white; }
+#section3 .scroll-hint-wrapper {
+    position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%);
+    z-index: 50; text-align: center;
+}
+#section3 .scroll-text { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; color:white; }
+#section3 .scroll-line { width: 1px; height: 40px; background: #fff; margin: 0 auto; animation: bounce 2s infinite; }
+@keyframes bounce { 0%, 100% { transform: scaleY(0.5); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } }
+</style>
+
+<script>
+// ======================= SECTION 3 LOGIC =======================
+try {
+    const s3 = document.querySelector("#section3");
+    const track = s3.querySelector(".track");
+    const cards = s3.querySelectorAll(".vid-card");
+    const hint = s3.querySelector("#s3-hint");
+
+    const tl3 = gsap.timeline({
+        scrollTrigger: {
+            trigger: "#section3",
+            start: "top top",
+            end: "+=4000", // Long scroll for interaction
+            scrub: 1,
+            pin: true,
+            onLeave: () => gsap.to(hint, {opacity:0}),
+            onEnterBack: () => gsap.to(hint, {opacity:1})
+        }
+    });
+
+    // 1. Transition from Hero to Browsing (Shrink)
+    tl3.to(hint, { opacity: 0, duration: 0.5 });
+    
+    tl3.to(cards, {
+        width: "65vw",
+        height: "65vh",
+        duration: 2,
+        ease: "power2.inOut"
+    }, "start");
+    
+    tl3.to(s3.querySelectorAll(".vid-inner"), {
+        borderRadius: "12px",
+        duration: 2,
+        ease: "power2.inOut"
+    }, "start");
+    
+    tl3.to(track, {
+        gap: "2vw",
+        x: () => (window.innerWidth - (window.innerWidth * 0.65)) / 2, // Center first card
+        duration: 2,
+        ease: "power2.inOut"
+    }, "start");
+
+    // 2. Horizontal Scroll
+    // Calculate total width of items (65vw + 2vw gap) * 5 cards
+    // We want to scroll until the last card is centered.
+    // Movement amount = (Total Width) - (Window Width) + (Centering Offset)?
+    // Simpler: Just move track left by (CardWidth + Gap) * (NumCards - 1)
+    
+    tl3.to(track, {
+        x: () => {
+             const w = window.innerWidth;
+             const cW = w * 0.65;
+             const g = w * 0.02;
+             const startX = (w - cW) / 2;
+             const moveBy = (cW + g) * 4;
+             return startX - moveBy;
+        },
+        duration: 8, // Longer duration for scrolling part
+        ease: "none" // Linear scroll
+    });
+
+} catch(e) { console.warn("Section 3 scripts failed", e); }
+</script>
+
+<!-- ==================================== FOOTER ==================================== -->
+<footer>
+    <div class="footer-content">
+        <!-- Left Column: Brand -->
+        <div class="footer-col">
+            <img src="./assets/logo/AJC.png" alt="AJC Logo" class="footer-logo">
+            <p>Ahmedabad Jamming Culture is a vibrant community celebrating music, art, and cultural expression. We bring together artists, musicians, and enthusiasts to create unforgettable experiences.</p>
+            <div class="social-icons">
+                <a href="#" aria-label="Instagram">📷</a>
+                <a href="#" aria-label="Facebook">👤</a>
+                <a href="#" aria-label="YouTube">▶️</a>
+                <a href="#" aria-label="Spotify">🎵</a>
+            </div>
+        </div>
+
+        <!-- Middle Column 1: Quick Links -->
+        <div class="footer-col">
+            <h3>Quick Links</h3>
+            <a href="#hero">Home</a>
+            <a href="#artists">Artists</a>
+            <a href="#events">Events</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#booking">Booking</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <!-- Middle Column 2: Services -->
+        <div class="footer-col">
+            <h3>Services</h3>
+            <a href="#booking">Artist Booking</a>
+            <a href="#events">Event Management</a>
+            <a href="#contact">Music Production</a>
+            <a href="#contact">Sound Engineering</a>
+            <a href="#contact">Venue Partnerships</a>
+        </div>
+
+        <!-- Right Column: Community -->
+        <div class="footer-col">
+            <h3>Community</h3>
+            <a href="#more">Join AJC</a>
+            <a href="#contact">Artist Applications</a>
+            <a href="#contact">Volunteer</a>
+            <a href="#contact">Partnerships</a>
+            <a href="#more">Sponsors</a>
+        </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="footer-bottom">
+        <p>&copy; 2026 Ahmedabad Jamming Culture. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Cookie Policy</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
